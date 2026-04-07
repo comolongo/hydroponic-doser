@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "author": "Antigravity",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {
+        "flashSize": "8"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_n",
+      "top": -80,
+      "left": -60,
+      "attrs": {
+        "color": "blue",
+        "label": "Pump N(12)"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_p",
+      "top": -80,
+      "left": -20,
+      "attrs": {
+        "color": "blue",
+        "label": "Pump P(13)"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_k",
+      "top": -80,
+      "left": 20,
+      "attrs": {
+        "color": "blue",
+        "label": "Pump K(14)"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_ph",
+      "top": -80,
+      "left": 60,
+      "attrs": {
+        "color": "red",
+        "label": "pH Down(27)"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_inlet",
+      "top": 120,
+      "left": -60,
+      "attrs": {
+        "color": "white",
+        "label": "Inlet(26)"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_drain",
+      "top": 120,
+      "left": 0,
+      "attrs": {
+        "color": "orange",
+        "label": "Drain(25)"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_ec",
+      "top": 200,
+      "left": 80,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_ph",
+      "top": 200,
+      "left": -40,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "led_n:A",
+      "esp:12",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_n:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_p:A",
+      "esp:13",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_p:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_k:A",
+      "esp:14",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_k:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_ph:A",
+      "esp:27",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_ph:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_inlet:A",
+      "esp:26",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_inlet:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_drain:A",
+      "esp:25",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_drain:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_ec:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_ec:VCC",
+      "esp:33",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_ec:SIG",
+      "esp:34",
+      "yellow",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_ph:GND",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_ph:VCC",
+      "esp:33",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_ph:SIG",
+      "esp:35",
+      "yellow",
+      [
+        "v0"
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,12 @@
+[wokwi]
+version = 1
+elf = ".pio/build/featheresp32/firmware.elf"
+firmware = ".pio/build/featheresp32/merged.bin"
+diagram = "diagram.json"
+
+[net]
+gateway = "ws://localhost:9011"
+
+[[net.forward]]
+from = "localhost:8180"
+to = "target:80"

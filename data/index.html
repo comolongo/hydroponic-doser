@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hydroponic Matrix</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+
+  <!-- Setup Wizard Modal (First Boot Only) -->
+  <div id="setupModal" class="modal hidden">
+    <div class="modal-content glass">
+      <h2>Welcome to Hydro Matrix</h2>
+      <p>The system is currently uninitialized. Please go to the <strong>Settings</strong> tab to configure your first grow cycle and calibrate your hardware.</p>
+      <button class="btn-primary mt" onclick="document.querySelector('[data-view=\'settings\']').click(); document.getElementById('setupModal').classList.add('hidden');">Go to Settings</button>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <header class="glass">
+      <div class="logo">
+        <span class="pulse-dot"></span>
+        <h1>Hydroponic Matrix</h1>
+      </div>
+      <div class="status-badge" id="sysStatus">CONNECTING...</div>
+    </header>
+
+    <nav class="glass">
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="overrides">Overrides</button>
+      <button class="nav-btn" data-view="settings">Settings</button>
+    </nav>
+
+    <main>
+      <!-- Dashboard Tab -->
+      <section id="dashboard" class="tab-content active">
+        <div class="grid-2">
+          <div class="card glass">
+            <h3>Water Chemistry</h3>
+            <div class="telemetry">
+              <div class="metric">
+                <span class="label">EC (mS/cm)</span>
+                <span class="value" id="valEC">--</span>
+                <span class="target" id="valEC_tgt">Target: --</span>
+              </div>
+              <div class="metric">
+                <span class="label">pH</span>
+                <span class="value" id="valPH">--</span>
+                <span class="target" id="valPH_tgt">Target: --</span>
+              </div>
+            </div>
+          </div>
+          <div class="card glass">
+            <h3>Current Cycle</h3>
+            <div class="telemetry">
+              <h2 id="currentCycleTitle" style="color:var(--accent); font-weight: 500;">Unknown</h2>
+              <p style="opacity: 0.7; margin-top: 10px;">The system automatically manages target setpoints and logs
+                history under this title.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card glass chart-card mt">
+          <h3>History (<span id="chartLabel">Loading...</span>)</h3>
+          <div class="chart-container">
+            <canvas id="historyChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Overrides Tab -->
+      <section id="overrides" class="tab-content hidden">
+        <div class="card glass text-center">
+          <h3>Manual Priming</h3>
+          <p class="warning">⚠️ Holding these buttons will manually engage the pumps/valves. Maximum 2s continuous lock.
+          </p>
+          <div class="button-grid mt">
+            <button class="btn" data-trigger-on="N_ON" data-trigger-off="N_OFF">Pump N</button>
+            <button class="btn" data-trigger-on="P_ON" data-trigger-off="P_OFF">Pump P</button>
+            <button class="btn" data-trigger-on="K_ON" data-trigger-off="K_OFF">Pump K</button>
+            <button class="btn" data-trigger-on="PH_ON" data-trigger-off="PH_OFF">Pump pH Down</button>
+          </div>
+          <div class="button-grid mt">
+            <button class="btn accent" data-trigger-on="INLET_ON" data-trigger-off="INLET_OFF">Inlet Valve (Hold)</button>
+            <button class="btn danger" data-trigger-on="DRAIN_ON" data-trigger-off="DRAIN_OFF">Drain Valve (Hold)</button>
+          </div>
+        </div>
+
+        <div class="card glass mt">
+          <h3>Timed Valve Control</h3>
+          <p>Set a duration for long-running valve operations.</p>
+          <div class="grid-3 mt">
+            <div class="input-group">
+                <label>Minutes</label>
+                <input type="number" id="valveDuration" value="5" min="1" max="30">
+            </div>
+            <button class="btn accent" id="btn-halt-inlet-timed">Halt Inlet (Timed)</button>
+            <button class="btn danger" id="btn-open-drain-timed">Open Drain (Timed)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Tab -->
+      <section id="settings" class="tab-content hidden">
+        <div class="grid-2">
+          <!-- Project Configuration -->
+          <div class="card glass">
+            <h3>Project Configuration</h3>
+            <div class="input-group">
+              <label>Grow Cycle Title <span class="required-badge">(Required to Start)</span></label>
+              <input type="text" id="confTitle" placeholder="e.g. 2026 Peppers" required>
+            </div>
+            <div class="input-group">
+              <label>Alert Webhook URL</label>
+              <input type="text" id="confWebhookUrl" placeholder="https://hook.make.com/...">
+            </div>
+            <div class="input-group">
+              <label>Alert Target Email</label>
+              <input type="email" id="confTargetEmail" placeholder="you@domain.com">
+            </div>
+          </div>
+
+          <!-- Hardware Setup -->
+          <div class="card glass">
+            <h3>System Parameters</h3>
+            <div class="grid-2">
+              <div class="input-group">
+                <label>Sample Rate (sec)</label>
+                <input type="number" id="confSampleRate" value="10">
+              </div>
+              <div class="input-group">
+                <label>Manual Timeout (ms)</label>
+                <input type="number" id="confManualTimeout" value="2000">
+              </div>
+              <div class="input-group">
+                <label>Refill Cycle (days)</label>
+                <input type="number" id="confRefreshDays" value="28">
+              </div>
+              <div class="input-group">
+                <label>Stabilize Time (min)</label>
+                <input type="number" id="confStabilizeMin" value="20">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card glass mt">
+          <h3>Pump Calibration (mL per 30s)</h3>
+          <p>Run pumps for 30s into a measuring cup and enter results here.</p>
+          <div class="grid-4 mt">
+             <div class="input-group">
+                <label>Pump N</label>
+                <input type="number" id="confCalN" value="50">
+             </div>
+             <div class="input-group">
+                <label>Pump P</label>
+                <input type="number" id="confCalP" value="50">
+             </div>
+             <div class="input-group">
+                <label>Pump K</label>
+                <input type="number" id="confCalK" value="50">
+             </div>
+             <div class="input-group">
+                <label>Pump pH-</label>
+                <input type="number" id="confCalPH" value="50">
+             </div>
+          </div>
+        </div>
+
+        <div class="card glass mt">
+          <h3>Nutrient Targets (mL per gal)</h3>
+          <p>Baseline doses applied during reservoir fresh fill cycles.</p>
+          <div class="grid-3 mt">
+             <div class="input-group">
+                <label>Base N</label>
+                <input type="number" id="confBaseN" value="50">
+             </div>
+             <div class="input-group">
+                <label>Base P</label>
+                <input type="number" id="confBaseP" value="50">
+             </div>
+             <div class="input-group">
+                <label>Base K</label>
+                <input type="number" id="confBaseK" value="50">
+             </div>
+          </div>
+        </div>
+
+        <div class="flex-center mt">
+          <button class="btn-primary" id="btn-save-settings">Save All Settings</button>
+          <button class="btn danger" id="btn-reset-cycle" style="margin-left: 20px;">Reset & Start New Cycle</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+
+</html>
